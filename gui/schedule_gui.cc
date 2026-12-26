@@ -2203,6 +2203,8 @@ void schedule_gui_t::update_route_time_label()
 void schedule_gui_t::update_vertical_take_off_landing_buttons()
 {
 	const bool single_vehicle = !cnv.is_bound()  ||  cnv->get_vehicle_count()<=1;
+	// the schedule changes without update_selection() when stops are clicked on the map, so follow the current row here
+	bt_vertical_take_off_landing.pressed = !schedule->empty()  &&  schedule->at( min(schedule->get_count()-1,schedule->get_current_stop()) ).is_vertical_take_off_landing();
 	// a flag which is already set can still be removed
 	bt_vertical_take_off_landing.enable( !schedule->empty()  &&  (single_vehicle  ||  bt_vertical_take_off_landing.pressed) );
 	bt_all_vertical_take_off_landing.enable( !schedule->empty()  &&  single_vehicle );
