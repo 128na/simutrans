@@ -918,10 +918,14 @@ void schedule_gui_t::init(schedule_t* schedule_, player_t* player, convoihandle_
 		bt_no_overtake.add_listener(this);
 		add_component(&bt_no_overtake);
 
-		bt_vertical_take_off_landing.init(button_t::square_automatic, "Vertical take off and landing");
+		bt_vertical_take_off_landing.init(button_t::square_automatic, "Vertical take off and landing (single vehicle only)");
 		bt_vertical_take_off_landing.set_tooltip("Aircraft land on and take off from this stop vertically. Only for convoys of one vehicle.");
 		bt_vertical_take_off_landing.add_listener(this);
 		add_component(&bt_vertical_take_off_landing);
+		bt_all_vertical_take_off_landing.init(button_t::roundbox, "apply for all");
+		bt_all_vertical_take_off_landing.set_tooltip("apply vertical take off and landing setting for all stops");
+		bt_all_vertical_take_off_landing.add_listener(this);
+		add_component(&bt_all_vertical_take_off_landing);
 
 		bt_start_shipped.init(button_t::square_automatic, "Wait to be shipped");
 		bt_start_shipped.set_tooltip("Wait here until a carrier convoy takes this convoy to its next stop. The convoy will not depart on its own.");
@@ -1099,7 +1103,6 @@ void schedule_gui_t::update_selection()
 	numimp_max_load.set_value(100);
 	bt_max_load_all_stops.disable();
 	bt_no_overtake.disable();
-	bt_vertical_take_off_landing.disable();
 	bt_start_shipped.disable();
 	bt_max_speed_kmh_of_convoi.disable();
 	bt_no_go_no_users_section_start.disable();
@@ -1129,7 +1132,6 @@ void schedule_gui_t::update_selection()
     
 		bt_no_overtake.enable();
 		bt_no_overtake.pressed = schedule->at(current_stop).is_no_overtake();
-		bt_vertical_take_off_landing.enable();
 		bt_vertical_take_off_landing.pressed = schedule->at(current_stop).is_vertical_take_off_landing();
 		
 		bt_start_shipped.enable();
@@ -1266,6 +1268,7 @@ void schedule_gui_t::update_selection()
 			update_labels();
 		}
 	}
+	update_vertical_take_off_landing_buttons();
 }
 
 
@@ -1879,6 +1882,17 @@ dbg->message("schedule_gui_t::action_triggered()","comp=%p combo=%p",comp,&line_
 			update_selection();
 		}
 	}
+	else if(comp == &bt_all_vertical_take_off_landing) {
+		if (!schedule->empty()) {
+			for(uint8 i=0; i<schedule->get_count(); i++) {
+				// only stops: a flag left on a waypoint or a pass stop would still make the aircraft fly over pass stops
+				schedule_entry_t &entry = schedule->at(i);
+				const bool is_stop = !entry.is_pass_stop()  &&  haltestelle_t::get_stoppable_halt(entry.pos, player, schedule->get_waytype()).is_bound();
+				entry.set_vertical_take_off_landing(bt_vertical_take_off_landing.pressed  &&  is_stop);
+			}
+			update_selection();
+		}
+	}
 	else if(comp == &bt_start_shipped) {
 		if (!schedule->empty()) {
 			schedule->at(schedule->get_current_stop()).set_start_shipped(bt_start_shipped.pressed);
@@ -2185,8 +2199,20 @@ void schedule_gui_t::update_route_time_label()
 }
 
 
+// only a convoy of one vehicle can take off and land vertically
+void schedule_gui_t::update_vertical_take_off_landing_buttons()
+{
+	const bool single_vehicle = !cnv.is_bound()  ||  cnv->get_vehicle_count()<=1;
+	// a flag which is already set can still be removed
+	bt_vertical_take_off_landing.enable( !schedule->empty()  &&  (single_vehicle  ||  bt_vertical_take_off_landing.pressed) );
+	bt_all_vertical_take_off_landing.enable( !schedule->empty()  &&  single_vehicle );
+}
+
+
 void schedule_gui_t::draw(scr_coord pos, scr_size size)
 {
+	// vehicles may be added in the depot while this window is open
+	update_vertical_take_off_landing_buttons();
 	update_line_route_overlay();
 	route_overlay.poll();
 	update_route_time_label();
@@ -2350,6 +2376,7 @@ void schedule_gui_t::extract_driving_settings(bool yesno) {
 	sp_coupling_settings.set_visible(coupling_waytype && yesno);
 	bt_no_overtake.set_visible(schedule->get_waytype()==road_wt && yesno); // only for road vehicle
 	bt_vertical_take_off_landing.set_visible(schedule->get_waytype()==air_wt && yesno); // only for aircraft
+	bt_all_vertical_take_off_landing.set_visible(schedule->get_waytype()==air_wt && yesno);
 	sp_road_settings.set_visible(schedule->get_waytype()==road_wt && yesno);
 	bt_drive_without_reservation.set_visible(track_waytype && yesno);
 	bt_all_without_reservation.set_visible(track_waytype && yesno);
