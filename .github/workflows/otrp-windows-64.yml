@@ -17,7 +17,12 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: git zip unzip svn base-devel mingw-w64-ucrt-x86_64-toolchain autoconf mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-zstd mingw-w64-ucrt-x86_64-libpng mingw-w64-ucrt-x86_64-brotli mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-pkg-config
+
+      - name: Install the documented list only
+        run: |
+          pacman -S --needed --noconfirm make mingw-w64-ucrt-x86_64-{gcc,pkgconf,zlib,bzip2,libpng,freetype,brotli,zstd}
+          pacman -S --needed --noconfirm subversion
+        shell: msys2 {0}
 
       - name: Checkout code
         uses: actions/checkout@v4
@@ -57,7 +62,12 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: git zip unzip svn base-devel mingw-w64-ucrt-x86_64-toolchain autoconf mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-zstd mingw-w64-ucrt-x86_64-libpng mingw-w64-ucrt-x86_64-brotli mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-pkg-config
+
+      - name: Install the documented list only
+        run: |
+          pacman -S --needed --noconfirm make mingw-w64-ucrt-x86_64-{gcc,pkgconf,zlib,bzip2,libpng,freetype,brotli,zstd} mingw-w64-ucrt-x86_64-sdl3
+          pacman -S --needed --noconfirm subversion
+        shell: msys2 {0}
 
       - name: Checkout code
         uses: actions/checkout@v4
