@@ -38,7 +38,7 @@ jobs:
       - name: Rename executable
         run: |
           if [ -n "${{ env.SUFFIX }}" ]; then
-            mv sim-WinGDI-OTRP.exe sim-WinGDI64-OTRP${{ env.SUFFIX }}.exe
+            mv sim-WinGDI-OTRP.exe sim-WinGDI64-OTRP${{ env.SUFFIX }}.exe; else cp sim-WinGDI-OTRP.exe sim-WinGDI64-OTRP.exe
           fi
         shell: msys2 {0}
 
